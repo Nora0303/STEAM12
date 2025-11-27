@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story Structure Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Patrick Hand', cursive;
+            background: linear-gradient(#482d78,#482d78);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .instructions {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+        
+        .story-text {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            line-height: 2;
+            font-size: 20px;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .blank {
+            display: inline-block;
+            min-width: 120px;
+            height: 35px;
+            border: 3px dashed #667eea;
+            border-radius: 8px;
+            background: white;
+            margin: 0 5px;
+            vertical-align: middle;
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .blank.drag-over {
+            background: #e0e7ff;
+            transform: scale(1.05);
+        }
+        
+        .blank.filled {
+            border-style: solid;
+            background: #e8f4ff;
+            border-color: #667eea;
+            cursor: move;
+        }
+        
+        .blank.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .blank.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            padding: 20px;
+            background: #fff5e6;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .word {
+            background: linear-gradient(#083b18,#083b18);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: move;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        
+        .word:hover {
+            transform: scale(1.1);
+        }
+        
+        .word.dragging {
+            opacity: 0.5;
+        }
+        
+        .word.used {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .check-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+        
+        .check-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .reset-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+            margin: 10px auto;
+            transition: all 0.3s;
+        }
+        
+        .reset-btn:hover {
+            background: #ee5a52;
+        }
+        
+        .result {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .result.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌟 Story Structure Adventure! 🌟</h1>
+        <p class="instructions">Drag the words from the word bank to fill in the blanks and complete the story!</p>
+        
+        <div class="word-bank" id="wordBank"></div>
+        
+        <div class="story-text" id="storyText">
+            Every story needs a good structure to be exciting and make sense! At the <span class="blank" data-answer="beginning"></span>, we meet the main <span class="blank" data-answer="characters"></span> and learn where they live. This is called the introduction or <span class="blank" data-answer="setting"></span>. Everything seems normal until something happens - a <span class="blank" data-answer="problem"></span> or challenge appears! This is called the conflict. Now the story gets interesting! During the <span class="blank" data-answer="middle"></span>, the characters try different ways to solve their problem. They might go on an <span class="blank" data-answer="adventure"></span>, meet new friends, or face scary <span class="blank" data-answer="challenges"></span>. This is the longest part of the story where all the <span class="blank" data-answer="action"></span> happens! Sometimes things get worse before they get better - this exciting moment is called the <span class="blank" data-answer="climax"></span>. Finally, we reach the <span class="blank" data-answer="end"></span> where the problem is solved. This solution is called the <span class="blank" data-answer="resolution"></span>. The characters learn something important called a <span class="blank" data-answer="lesson"></span>, and everyone finds out what happens next. A good story always has a clear beginning, middle, and end!
+        </div>
+        
+        <button class="check-btn" onclick="checkAnswers()">Check My Answers!</button>
+        <button class="reset-btn" onclick="resetGame()">Start Over</button>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const words = ['beginning', 'middle', 'end', 'problem', 'resolution', 'characters', 'setting', 'adventure', 'challenges', 'action', 'climax', 'lesson'];
+        const wordBank = document.getElementById('wordBank');
+        const blanks = document.querySelectorAll('.blank');
+        
+        // Shuffle and display words
+        const shuffled = [...words].sort(() => Math.random() - 0.5);
+        shuffled.forEach(word => {
+            const wordEl = document.createElement('div');
+            wordEl.className = 'word';
+            wordEl.textContent = word;
+            wordEl.draggable = true;
+            wordEl.dataset.word = word;
+            wordBank.appendChild(wordEl);
+            
+            wordEl.addEventListener('dragstart', dragStart);
+            wordEl.addEventListener('dragend', dragEnd);
+        });
+        
+        // Add drop zones and drag capability to blanks
+        blanks.forEach(blank => {
+            blank.addEventListener('dragover', dragOver);
+            blank.addEventListener('drop', drop);
+            blank.addEventListener('dragleave', dragLeave);
+            blank.addEventListener('dragstart', dragStartFromBlank);
+            blank.addEventListener('dragend', dragEnd);
+        });
+        
+        let draggedElement = null;
+        let draggedFromBlank = null;
+        
+        function dragStart(e) {
+            if (this.classList.contains('used')) return;
+            draggedElement = this;
+            draggedFromBlank = null;
+            this.classList.add('dragging');
+        }
+        
+        function dragStartFromBlank(e) {
+            if (!this.textContent) return;
+            draggedFromBlank = this;
+            draggedElement = null;
+            const wordText = this.textContent;
+            e.dataTransfer.setData('text/plain', wordText);
+        }
+        
+        function dragEnd(e) {
+            this.classList.remove('dragging');
+        }
+        
+        function dragOver(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        }
+        
+        function dragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+        
+        function drop(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            
+            // Dragging from word bank
+            if (draggedElement && !draggedElement.classList.contains('used')) {
+                // If blank already has content, return it to bank
+                if (this.textContent) {
+                    const returnWord = document.querySelector(`[data-word="${this.textContent}"]`);
+                    if (returnWord) {
+                        returnWord.classList.remove('used');
+                    }
+                }
+                
+                this.textContent = draggedElement.dataset.word;
+                this.classList.add('filled');
+                this.classList.remove('correct', 'wrong');
+                this.draggable = true;
+                draggedElement.classList.add('used');
+                
+                document.getElementById('result').classList.remove('show');
+            }
+            // Dragging from another blank
+            else if (draggedFromBlank && draggedFromBlank !== this) {
+                const sourceWord = draggedFromBlank.textContent;
+                const targetWord = this.textContent;
+                
+                // Swap the words
+                draggedFromBlank.textContent = targetWord;
+                this.textContent = sourceWord;
+                
+                // Update filled status
+                if (!targetWord) {
+                    draggedFromBlank.classList.remove('filled', 'correct', 'wrong');
+                    draggedFromBlank.draggable = false;
+                }
+                
+                if (sourceWord) {
+                    this.classList.add('filled');
+                    this.classList.remove('correct', 'wrong');
+                    this.draggable = true;
+                }
+                
+                // If moving from blank to blank, update word bank status
+                if (!targetWord && sourceWord) {
+                    // Word was moved from blank, nothing to add back
+                } else if (targetWord && !sourceWord) {
+                    // Word was moved to empty blank from filled blank
+                }
+                
+                document.getElementById('result').classList.remove('show');
+            }
+        }
+        
+        function checkAnswers() {
+            let correct = 0;
+            let total = blanks.length;
+            
+            blanks.forEach(blank => {
+                const userAnswer = blank.textContent.trim();
+                const correctAnswer = blank.dataset.answer;
+                
+                // Remove previous highlighting
+                blank.classList.remove('correct', 'wrong');
+                
+                if (userAnswer === correctAnswer) {
+                    correct++;
+                    blank.classList.add('correct');
+                } else if (userAnswer) {
+                    blank.classList.add('wrong');
+                }
+            });
+            
+            const result = document.getElementById('result');
+            result.classList.add('show');
+            
+            if (correct === total) {
+                result.textContent = '🎉 Perfect! You understand story structure! 🎉';
+                result.className = 'result show correct';
+            } else {
+                result.textContent = `You got ${correct} out of ${total} correct. The wrong answers are highlighted in red. Try moving them!`;
+                result.className = 'result show incorrect';
+            }
+        }
+        
+        function resetGame() {
+            blanks.forEach(blank => {
+                blank.textContent = '';
+                blank.classList.remove('filled', 'correct', 'wrong');
+                blank.draggable = false;
+            });
+            
+            document.querySelectorAll('.word').forEach(word => {
+                word.classList.remove('used');
+            });
+            
+            document.getElementById('result').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

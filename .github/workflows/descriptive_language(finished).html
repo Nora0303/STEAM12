@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Figurative Language Adventure</title>
+    <link href="https://fonts.googleapis.com/css2?family=Alata&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Alata', sans-serif;
+            background: #482d78;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .score {
+            font-size: 20px;
+            font-weight: bold;
+            color: #9333ea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-counter {
+            font-size: 18px;
+            color: #6b7280;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #482d78;
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            background: linear-gradient(135deg, #f3e8ff, #fce7f3);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 24px;
+            color: #1f2937;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .prompt {
+            font-size: 20px;
+            text-align: center;
+            color: #374151;
+            margin-bottom: 30px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            background: #083b18;
+            color: #ffffff;
+            transition: all 0.2s ease;
+            font-family: 'Alata', sans-serif;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            background: #083b18;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background: #22c55e;
+            color: white;
+        }
+
+        .option-btn.incorrect {
+            background: #ef4444;
+            color: white;
+        }
+
+        .feedback {
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .feedback.correct {
+            background: #dcfce7;
+        }
+
+        .feedback.incorrect {
+            background: #fed7aa;
+        }
+
+        .feedback-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .feedback.correct .feedback-title {
+            color: #15803d;
+        }
+
+        .feedback.incorrect .feedback-title {
+            color: #c2410c;
+        }
+
+        .feedback-text {
+            font-size: 18px;
+            color: #374151;
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            background: #083b18;
+            color: white;
+            transition: all 0.2s ease;
+            font-family: 'Alata', sans-serif;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(147, 51, 234, 0.4);
+        }
+
+        .results-container {
+            text-align: center;
+        }
+
+        .award-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 40px;
+            font-weight: bold;
+            color: #9333ea;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 60px;
+            font-weight: bold;
+            color: #ec4899;
+            margin-bottom: 20px;
+        }
+
+        .percentage {
+            font-size: 24px;
+            color: #374151;
+            margin-bottom: 30px;
+        }
+
+        .message {
+            font-size: 20px;
+            margin-bottom: 30px;
+        }
+
+        .message.perfect {
+            color: #16a34a;
+        }
+
+        .message.great {
+            color: #2563eb;
+        }
+
+        .message.good {
+            color: #ea580c;
+        }
+
+        .message.tryagain {
+            color: #9333ea;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 20px;
+            }
+
+            .option-btn {
+                font-size: 16px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="gameScreen">
+            <div class="header">
+                <div class="score">
+                    <span>✨</span>
+                    <span>Score: <span id="scoreDisplay">0</span>/<span id="totalQuestions">10</span></span>
+                </div>
+                <div class="question-counter">
+                    Question <span id="currentQuestion">1</span>/<span id="totalQuestionsCounter">10</span>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="question-box">
+                <p class="question-text" id="questionText"></p>
+            </div>
+
+            <p class="prompt">What type of figurative language is this?</p>
+
+            <div class="options" id="optionsContainer"></div>
+
+            <div id="feedbackBox" class="feedback hidden">
+                <p class="feedback-title" id="feedbackTitle"></p>
+                <p class="feedback-text" id="feedbackText"></p>
+            </div>
+
+            <button id="nextBtn" class="next-btn hidden">Next Question →</button>
+        </div>
+
+        <div id="resultsScreen" class="results-container hidden">
+            <div class="award-icon">🏆</div>
+            <h1 class="results-title">Amazing Work!</h1>
+            <p class="final-score"><span id="finalScore">0</span>/<span id="finalTotal">10</span></p>
+            <p class="percentage"><span id="percentageDisplay">0</span>% Correct!</p>
+            <p class="message" id="finalMessage"></p>
+            <button class="next-btn" onclick="resetGame()">🔄 Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = [
+            {
+                text: "The classroom was a zoo!",
+                type: "Metaphor",
+                options: ["Simile", "Metaphor", "Personification", "Hyperbole"],
+                explanation: "This is a metaphor because it directly compares the classroom to a zoo without using 'like' or 'as'."
+            },
+            {
+                text: "She's as busy as a bee.",
+                type: "Simile",
+                options: ["Metaphor", "Simile", "Alliteration", "Onomatopoeia"],
+                explanation: "This is a simile because it uses 'as' to compare someone to a bee."
+            },
+            {
+                text: "The wind whispered through the trees.",
+                type: "Personification",
+                options: ["Simile", "Metaphor", "Personification", "Idiom"],
+                explanation: "This is personification because the wind is given the human ability to whisper."
+            },
+            {
+                text: "I'm so hungry I could eat a horse!",
+                type: "Hyperbole",
+                options: ["Metaphor", "Simile", "Hyperbole", "Personification"],
+                explanation: "This is hyperbole because it's an exaggeration - you couldn't really eat a horse!"
+            },
+            {
+                text: "Peter Piper picked a peck of pickled peppers.",
+                type: "Alliteration",
+                options: ["Alliteration", "Onomatopoeia", "Simile", "Metaphor"],
+                explanation: "This is alliteration because many words start with the same 'p' sound."
+            },
+            {
+                text: "The bee buzzed around the flowers.",
+                type: "Onomatopoeia",
+                options: ["Alliteration", "Onomatopoeia", "Personification", "Metaphor"],
+                explanation: "This is onomatopoeia because 'buzzed' sounds like the noise a bee makes."
+            },
+            {
+                text: "Break a leg on your test today!",
+                type: "Idiom",
+                options: ["Idiom", "Hyperbole", "Metaphor", "Simile"],
+                explanation: "This is an idiom - a phrase that means 'good luck' but doesn't mean what the words literally say."
+            },
+            {
+                text: "Time is money.",
+                type: "Metaphor",
+                options: ["Simile", "Metaphor", "Idiom", "Personification"],
+                explanation: "This is a metaphor comparing time directly to money."
+            },
+            {
+                text: "The stars danced in the night sky.",
+                type: "Personification",
+                options: ["Simile", "Metaphor", "Personification", "Hyperbole"],
+                explanation: "This is personification because stars are given the human action of dancing."
+            },
+            {
+                text: "He runs like the wind.",
+                type: "Simile",
+                options: ["Metaphor", "Simile", "Hyperbole", "Alliteration"],
+                explanation: "This is a simile because it uses 'like' to compare running to the wind."
+            },
+            {
+                text: "The thunder roared and rumbled.",
+                type: "Onomatopoeia",
+                options: ["Onomatopoeia", "Personification", "Alliteration", "Simile"],
+                explanation: "This is onomatopoeia because 'roared' and 'rumbled' sound like thunder."
+            },
+            {
+                text: "I've told you a million times!",
+                type: "Hyperbole",
+                options: ["Hyperbole", "Metaphor", "Idiom", "Simile"],
+                explanation: "This is hyperbole - an exaggeration. You haven't really said something a million times!"
+            },
+            {
+                text: "Her smile was as bright as the sun.",
+                type: "Simile",
+                options: ["Simile", "Metaphor", "Personification", "Hyperbole"],
+                explanation: "This is a simile because it uses 'as' to compare her smile to the sun."
+            },
+            {
+                text: "The leaves crunched under my feet.",
+                type: "Onomatopoeia",
+                options: ["Onomatopoeia", "Alliteration", "Metaphor", "Simile"],
+                explanation: "This is onomatopoeia because 'crunched' sounds like the noise leaves make."
+            },
+            {
+                text: "My bedroom is a disaster zone!",
+                type: "Metaphor",
+                options: ["Simile", "Metaphor", "Hyperbole", "Idiom"],
+                explanation: "This is a metaphor comparing the bedroom directly to a disaster zone."
+            },
+            {
+                text: "The flowers nodded their heads in the breeze.",
+                type: "Personification",
+                options: ["Personification", "Simile", "Metaphor", "Hyperbole"],
+                explanation: "This is personification because flowers are given the human action of nodding."
+            },
+            {
+                text: "Sally sells seashells by the seashore.",
+                type: "Alliteration",
+                options: ["Alliteration", "Onomatopoeia", "Simile", "Idiom"],
+                explanation: "This is alliteration because many words start with the same 's' sound."
+            },
+            {
+                text: "It's raining cats and dogs!",
+                type: "Idiom",
+                options: ["Idiom", "Hyperbole", "Metaphor", "Personification"],
+                explanation: "This is an idiom - a phrase that means it's raining heavily, not literally raining animals!"
+            },
+            {
+                text: "The car zoomed past us on the highway.",
+                type: "Onomatopoeia",
+                options: ["Onomatopoeia", "Personification", "Alliteration", "Metaphor"],
+                explanation: "This is onomatopoeia because 'zoomed' sounds like a car moving fast."
+            },
+            {
+                text: "This backpack weighs a ton!",
+                type: "Hyperbole",
+                options: ["Hyperbole", "Metaphor", "Simile", "Idiom"],
+                explanation: "This is hyperbole - an exaggeration. The backpack doesn't really weigh a ton!"
+            }
+        ];
+
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let showingFeedback = false;
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function initGame() {
+            questions = shuffleArray(allQuestions).slice(0, 10);
+            currentQuestionIndex = 0;
+            score = 0;
+            showingFeedback = false;
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('resultsScreen').classList.add('hidden');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const question = questions[currentQuestionIndex];
+            document.getElementById('questionText').textContent = `"${question.text}"`;
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('progressBar').style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => handleAnswer(option);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('feedbackBox').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+        }
+
+        function handleAnswer(selectedAnswer) {
+            if (showingFeedback) return;
+            
+            showingFeedback = true;
+            const question = questions[currentQuestionIndex];
+            const isCorrect = selectedAnswer === question.type;
+            
+            if (isCorrect) {
+                score++;
+                document.getElementById('scoreDisplay').textContent = score;
+            }
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === question.type) {
+                    btn.classList.add('correct');
+                } else if (btn.textContent === selectedAnswer && !isCorrect) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            const feedbackBox = document.getElementById('feedbackBox');
+            feedbackBox.classList.remove('hidden');
+            feedbackBox.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+            
+            document.getElementById('feedbackTitle').textContent = isCorrect ? '🎉 Correct!' : '🤔 Not quite!';
+            document.getElementById('feedbackText').textContent = question.explanation;
+
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = currentQuestionIndex < questions.length - 1 ? 'Next Question →' : 'See Results 🎊';
+        }
+
+        function nextQuestion() {
+            showingFeedback = false;
+            
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('percentageDisplay').textContent = percentage;
+            
+            const messageEl = document.getElementById('finalMessage');
+            if (percentage === 100) {
+                messageEl.textContent = "Perfect score! You're a figurative language champion! 🌟";
+                messageEl.className = 'message perfect';
+            } else if (percentage >= 75) {
+                messageEl.textContent = "Fantastic effort! You really know your stuff! 🎉";
+                messageEl.className = 'message great';
+            } else if (percentage >= 50) {
+                messageEl.textContent = "Good job! Keep practicing! 💪";
+                messageEl.className = 'message good';
+            } else {
+                messageEl.textContent = "Nice try! Practice makes perfect! ✨";
+                messageEl.className = 'message tryagain';
+            }
+        }
+
+        function resetGame() {
+            initGame();
+        }
+
+        document.getElementById('nextBtn').onclick = nextQuestion;
+
+        // Start the game
+        initGame();
+    </script>
+</body>
+</html>

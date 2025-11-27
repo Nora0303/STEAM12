@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noun Types Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Alata&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Alata', sans-serif;
+            background: #482d78;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+        
+        .score-item {
+            text-align: center;
+        }
+        
+        .score-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .score-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #083b18;
+        }
+        
+        .question-card {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 3px solid #083b18;
+        }
+        
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .noun-highlight {
+            background: #ffd700;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .option-btn {
+            padding: 15px;
+            font-family: 'Alata', sans-serif;
+            font-size: 1.1em;
+            border: 3px solid #667eea;
+            background: white;
+            color: #083b18;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option-btn:hover {
+            background: #083b18;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .option-btn.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+        
+        .option-btn.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+        
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .next-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-family: 'Alata', sans-serif;
+            font-size: 1.2em;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .next-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        .feedback {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .final-screen {
+            text-align: center;
+        }
+        
+        .final-score {
+            font-size: 3em;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        
+        .restart-btn {
+            padding: 15px 40px;
+            font-family: 'Alata', sans-serif;
+            font-size: 1.2em;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .restart-btn:hover {
+            background: #764ba2;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎯 Noun Types Game</h1>
+        <p class="subtitle">Identify the type of noun!</p>
+        
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">Question</div>
+                <div class="score-value" id="questionNum">1/10</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Score</div>
+                <div class="score-value" id="score">0</div>
+            </div>
+        </div>
+        
+        <div id="gameScreen">
+            <div class="question-card">
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+            
+            <div id="feedback" class="feedback hidden"></div>
+            
+            <button id="nextBtn" class="next-btn hidden">Next Question</button>
+        </div>
+        
+        <div id="finalScreen" class="final-screen hidden">
+            <h2>🎉 Game Complete!</h2>
+            <div class="final-score" id="finalScore"></div>
+            <p style="font-size: 1.2em; color: #666;">Great job learning about nouns!</p>
+            <button class="restart-btn" onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+    
+    <script>
+        const allQuestions = [
+            {
+                question: "The <span class='noun-highlight'>dog</span> barked loudly.",
+                noun: "dog",
+                answer: "Common Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "We visited <span class='noun-highlight'>Paris</span> last summer.",
+                noun: "Paris",
+                answer: "Proper Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "Her <span class='noun-highlight'>happiness</span> was contagious.",
+                noun: "happiness",
+                answer: "Abstract Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "A <span class='noun-highlight'>flock</span> of birds flew overhead.",
+                noun: "flock",
+                answer: "Collective Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "<span class='noun-highlight'>Mount Everest</span> is very tall.",
+                noun: "Mount Everest",
+                answer: "Proper Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "The <span class='noun-highlight'>team</span> won the match.",
+                noun: "team",
+                answer: "Collective Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "I need more <span class='noun-highlight'>courage</span> to speak up.",
+                noun: "courage",
+                answer: "Abstract Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "The <span class='noun-highlight'>book</span> is on the table.",
+                noun: "book",
+                answer: "Common Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "<span class='noun-highlight'>Mrs. Smith</span> teaches our class.",
+                noun: "Mrs. Smith",
+                answer: "Proper Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "The <span class='noun-highlight'>class</span> went on a field trip.",
+                noun: "class",
+                answer: "Collective Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "My <span class='noun-highlight'>pencil</span> broke during the test.",
+                noun: "pencil",
+                answer: "Common Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "We celebrated <span class='noun-highlight'>Christmas</span> with family.",
+                noun: "Christmas",
+                answer: "Proper Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "His <span class='noun-highlight'>honesty</span> impressed everyone.",
+                noun: "honesty",
+                answer: "Abstract Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "A <span class='noun-highlight'>swarm</span> of bees attacked the hive.",
+                noun: "swarm",
+                answer: "Collective Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "The <span class='noun-highlight'>teacher</span> explained the lesson.",
+                noun: "teacher",
+                answer: "Common Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "We read about <span class='noun-highlight'>Queen Elizabeth</span>.",
+                noun: "Queen Elizabeth",
+                answer: "Proper Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "Her <span class='noun-highlight'>kindness</span> touched my heart.",
+                noun: "kindness",
+                answer: "Abstract Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "The <span class='noun-highlight'>audience</span> clapped loudly.",
+                noun: "audience",
+                answer: "Collective Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "The <span class='noun-highlight'>computer</span> needs updating.",
+                noun: "computer",
+                answer: "Common Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            },
+            {
+                question: "I felt great <span class='noun-highlight'>joy</span> at the news.",
+                noun: "joy",
+                answer: "Abstract Noun",
+                options: ["Common Noun", "Proper Noun", "Abstract Noun", "Collective Noun"]
+            }
+        ];
+        
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+        
+        function initGame() {
+            currentQuestions = shuffleArray(allQuestions).slice(0, 10);
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            displayQuestion();
+        }
+        
+        function displayQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            document.getElementById('questionText').innerHTML = question.question;
+            document.getElementById('questionNum').textContent = `${currentQuestionIndex + 1}/10`;
+            document.getElementById('score').textContent = score;
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            const shuffledOptions = shuffleArray(question.options);
+            
+            shuffledOptions.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, btn);
+                optionsContainer.appendChild(btn);
+            });
+            
+            answered = false;
+        }
+        
+        function checkAnswer(selected, btn) {
+            if (answered) return;
+            
+            answered = true;
+            const question = currentQuestions[currentQuestionIndex];
+            const allBtns = document.querySelectorAll('.option-btn');
+            
+            allBtns.forEach(button => {
+                button.disabled = true;
+                if (button.textContent === question.answer) {
+                    button.classList.add('correct');
+                }
+            });
+            
+            const feedback = document.getElementById('feedback');
+            
+            if (selected === question.answer) {
+                score++;
+                document.getElementById('score').textContent = score;
+                feedback.textContent = '✓ Correct! Well done!';
+                feedback.className = 'feedback correct';
+            } else {
+                btn.classList.add('incorrect');
+                feedback.textContent = `✗ Incorrect. The answer is ${question.answer}.`;
+                feedback.className = 'feedback incorrect';
+            }
+            
+            feedback.classList.remove('hidden');
+            document.getElementById('nextBtn').classList.remove('hidden');
+        }
+        
+        document.getElementById('nextBtn').onclick = function() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < currentQuestions.length) {
+                displayQuestion();
+            } else {
+                showFinalScreen();
+            }
+        };
+        
+        function showFinalScreen() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('finalScreen').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = `${score} / 10`;
+        }
+        
+        initGame();
+    </script>
+</body>
+</html>

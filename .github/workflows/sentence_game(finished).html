@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentence Game</title>
+    <style>
+        @font-face{
+            font-family: 'Alata';
+            src: url('./Alata-Regular.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        html {
+            font-family: 'Alata';
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #482d78 100%;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            color: #482d78;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .score-item {
+            background:#482d78 100%;
+            padding: 10px 25px;
+            border-radius: 20px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .instruction {
+            text-align: center;
+            font-size: 1.3rem;
+            color: #555;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 15px;
+            border: 3px dashed #ffc107;
+        }
+
+        .sentence-card {
+            background: #083b18;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sentence-text {
+            font-size: 1.8rem;
+            color: #e5e6df;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .sentence-types {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .type-button {
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .type-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .type-button:active {
+            transform: translateY(-2px);
+        }
+
+        .statement {
+            background:#083b18 100%;
+        }
+
+        .question {
+            background: #083b18;
+        }
+
+        .exclamation {
+            background: #083b18;
+        }
+
+        .command {
+            background: #083b18;
+            color: #ffffff;
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            animation: pop 0.5s ease;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 3px solid #28a745;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 3px solid #dc3545;
+        }
+
+        .info-panel {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 3px solid #bba516;
+        }
+
+        .info-title {
+            font-size: 1.3rem;
+            color: #1976d2;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-list li {
+            padding: 8px 0;
+            color: #555;
+            font-size: 1.1rem;
+        }
+
+        .info-list li strong {
+            color: #1976d2;
+        }
+
+        .next-button {
+            display: block;
+            margin: 20px auto;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .next-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .celebration {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .celebration h2 {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .stars {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .restart-button {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .restart-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .title {
+                font-size: 2rem;
+            }
+
+            .sentence-text {
+                font-size: 1.4rem;
+            }
+
+            .sentence-types {
+                grid-template-columns: 1fr;
+            }
+
+            .type-button {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">Sentence Types</h1>
+            <div class="score-board">
+                <div class="score-item">Score: <span id="score">0</span></div>
+                <div class="score-item">Question: <span id="questionNum">1</span>/10</div>
+            </div>
+        </div>
+
+        <div id="gameArea">
+            <div class="info-panel">
+                <div class="info-title">Here are the different sentence types:</div>
+                <ul class="info-list">
+                    <li><strong>Statement (.)</strong> - Tells us something</li>
+                    <li><strong>Question (?)</strong> - Asks something</li>
+                    <li><strong>Exclamation (!)</strong> - Shows strong feeling</li>
+                    <li><strong>Command (.)</strong> - Tells someone to do something</li>
+                </ul>
+            </div>
+
+            <div class="instruction">
+                Click the correct type for this sentence:
+            </div>
+
+            <div class="sentence-card">
+                <div class="sentence-text" id="sentenceText"></div>
+            </div>
+
+            <div id="feedback"></div>
+
+            <div class="sentence-types" id="options"></div>
+        </div>
+
+        <div id="celebration" style="display: none;">
+            <div class="celebration">
+                <div class="stars"></div>
+                <h2>Amazing Work!</h2>
+                <p style="font-size: 1.5rem; color: #555; margin-bottom: 20px;">
+                    You scored <span id="finalScore"></span> out of 10!
+                </p>
+                <button class="restart-button" onclick="restartGame()">Play Again!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sentences = [
+            { text: "The cat is sleeping on the sofa.", type: "statement" },
+            { text: "What time is it?", type: "question" },
+            { text: "Wow, that's incredible!", type: "exclamation" },
+            { text: "Close the door.", type: "command" },
+            { text: "I love playing soccer.", type: "statement" },
+            { text: "Where did you put my book?", type: "question" },
+            { text: "That's so amazing!", type: "exclamation" },
+            { text: "Please sit down.", type: "command" },
+            { text: "The sun is shining brightly.", type: "statement" },
+            { text: "Can you help me?", type: "question" },
+            { text: "I can't believe it!", type: "exclamation" },
+            { text: "Wash your hands.", type: "command" },
+            { text: "My favorite color is blue.", type: "statement" },
+            { text: "How old are you?", type: "question" },
+            { text: "Look at that huge elephant!", type: "exclamation" },
+            { text: "Turn off the light.", type: "command" }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let usedSentences = [];
+        let currentSentence;
+
+        const types = [
+            { name: "Statement", value: "statement", class: "statement" },
+            { name: "Question", value: "question", class: "question" },
+            { name: "Exclamation", value: "exclamation", class: "exclamation" },
+            { name: "Command", value: "command", class: "command" }
+        ];
+
+        function getRandomSentence() {
+            const available = sentences.filter(s => !usedSentences.includes(s));
+            const sentence = available[Math.floor(Math.random() * available.length)];
+            usedSentences.push(sentence);
+            return sentence;
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= 10) {
+                showCelebration();
+                return;
+            }
+
+            currentSentence = getRandomSentence();
+            document.getElementById('sentenceText').textContent = currentSentence.text;
+            document.getElementById('questionNum').textContent = currentQuestion + 1;
+            document.getElementById('feedback').innerHTML = '';
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            types.forEach(type => {
+                const button = document.createElement('button');
+                button.className = `type-button ${type.class}`;
+                button.textContent = type.name;
+                button.onclick = () => checkAnswer(type.value);
+                optionsDiv.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedType) {
+            const feedbackDiv = document.getElementById('feedback');
+            const optionsDiv = document.getElementById('options');
+            
+            if (selectedType === currentSentence.type) {
+                score++;
+                document.getElementById('score').textContent = score;
+                feedbackDiv.className = 'feedback correct';
+                feedbackDiv.innerHTML = 'Correct! Well done!';
+            } else {
+                feedbackDiv.className = 'feedback incorrect';
+                const correctType = types.find(t => t.value === currentSentence.type).name;
+                feedbackDiv.innerHTML = `Oops! This is a ${correctType}. Try the next one!`;
+            }
+            
+            optionsDiv.style.display = 'none';
+            
+            setTimeout(() => {
+                currentQuestion++;
+                optionsDiv.style.display = 'grid';
+                loadQuestion();
+            }, 2000);
+        }
+
+        function showCelebration() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('celebration').style.display = 'block';
+            document.getElementById('finalScore').textContent = score;
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            usedSentences = [];
+            document.getElementById('score').textContent = '0';
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('celebration').style.display = 'none';
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
