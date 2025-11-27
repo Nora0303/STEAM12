@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sentence Fill Game</title>
+
+    <!-- remove Tailwind — add simple CSS instead -->
+    <style>
+      :root{
+        --bg-a: #482d78; 
+         --bg-b: #482d78; 
+        --bg-c: #482d78;
+        --accent-1: #083b18;
+        --accent-2: #083b18; 
+        --muted: #6b7280; 
+        --card-bg: #ffffff;
+        --shadow: 0 20px 40px rgba(2,6,23,0.15);
+        --radius-lg: 24px;
+      }
+
+      /* Page + layout */
+      body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: linear-gradient(135deg,var(--bg-a),var(--bg-b),var(--bg-c)); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+      .page { min-height:100vh; padding:32px; box-sizing:border-box; display:flex; align-items:flex-start; justify-content:center; }
+      .wrap { width:100%; max-width:880px; }
+
+      /* Card */
+      .card { background:var(--card-bg); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:32px; box-sizing:border-box; }
+
+      /* Header */
+      .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; }
+      .title { font-size:28px; font-weight:700; color:var(--accent-1); margin:0; }
+      .counter { display:flex; align-items:center; gap:12px; color:var(--muted); font-weight:700; }
+
+      /* Progress */
+      .progress-wrap { margin-bottom:18px; }
+      .progress-bg { background:#e5e7eb; height:10px; border-radius:999px; overflow:hidden; }
+      .progress-fill { height:100%; background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); transition:width .35s ease; }
+
+      /* Sentence box */
+      .sentence-box { background: linear-gradient(90deg,#eef2ff,#f3e8ff); border-radius:16px; padding:22px; margin-bottom:20px; text-align:center; }
+      .sentence-text { font-size:20px; color:#1f2937; line-height:1.4; margin:0; }
+
+      .blank { display:inline-block; min-width:120px; padding:6px 12px; background:#fef3c7; border:2px solid #f59e0b; border-radius:12px; margin:0 8px; }
+
+      /* Options */
+      .options { display:flex; flex-direction:column; gap:12px; margin-bottom:18px; }
+      .option-button {
+        width:100%;
+        text-align:center;
+        padding:18px;
+        border-radius:16px;
+        font-size:18px;
+        font-weight:600;
+        background:#ffffff;
+        border:2px solid #e5e7eb;
+        color:#374151;
+        cursor:pointer;
+        transition:transform .12s ease, box-shadow .12s ease;
+      }
+      .option-button:hover{ transform:translateY(-4px); box-shadow:0 8px 24px rgba(2,6,23,0.08); }
+      .option-button.selected { background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); color:white; box-shadow:0 10px 30px rgba(124,58,237,0.16); border:none; }
+
+      /* Next button */
+      .next-button {
+        width:100%; padding:16px;border-radius:16px;font-weight:800;font-size:18px;border:none;cursor:pointer;
+        background:linear-gradient(#bba516); color:white; transition:opacity .12s ease, transform .12s ease;
+      }
+      .next-button:disabled { opacity:.55; transform:none; cursor:not-allowed; background:#d1d5db; color:#6b7280; }
+
+      /* Results */
+      .results { min-height:60vh; display:flex; align-items:center; justify-content:center; gap:24px; flex-direction:column; }
+      .result-card { background:var(--card-bg); border-radius:20px; padding:28px; max-width:720px; width:100%; box-shadow:var(--shadow); }
+      .result-row { display:flex; gap:12px; align-items:flex-start; background:#f8fafc; padding:12px; border-radius:12px; border:2px solid #e6e9ef; }
+      .correct { color:#16a34a; }
+      .incorrect { color:#ef4444; }
+
+      /* Responsive */
+      @media (max-width:640px){
+        .card{ padding:20px; }
+        .title { font-size:20px; }
+        .sentence-text { font-size:18px; }
+      }
+    </style>
+</head>
+<body>
+  <div class="page">
+    <div class="wrap" id="root"></div>
+  </div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const Check = ({ size = 24, className = "" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+          <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    );
+    const X = ({ size = 24, className = "" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    );
+    const RotateCcw = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+      </svg>
+    );
+    const Star = ({ size = 24, className = "" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+    );
+
+    const SentenceFillGame = () => {
+      const allSentences = [
+        { sentence: "The cat ___ on the mat.", options: ["sits", "fly", "swim"], answer: "sits" },
+        { sentence: "I ___ to school every day.", options: ["go", "goes", "going"], answer: "go" },
+        { sentence: "She ___ a beautiful song.", options: ["sings", "singing", "sing"], answer: "sings" },
+        { sentence: "The sun ___ in the sky.", options: ["shines", "shine", "shining"], answer: "shines" },
+        { sentence: "We ___ pizza for dinner.", options: ["ate", "eats", "eating"], answer: "ate" },
+        { sentence: "The dog ___ very fast.", options: ["runs", "run", "running"], answer: "runs" },
+        { sentence: "Birds ___ in the trees.", options: ["live", "lives", "living"], answer: "live" },
+        { sentence: "My sister ___ her homework.", options: ["does", "do", "doing"], answer: "does" },
+        { sentence: "They ___ soccer in the park.", options: ["play", "plays", "playing"], answer: "play" },
+        { sentence: "The flower ___ very pretty.", options: ["is", "are", "am"], answer: "is" },
+      ];
+
+      const [quizSentences, setQuizSentences] = useState([]);
+      const [currentQuestion, setCurrentQuestion] = useState(0);
+      const [selectedAnswers, setSelectedAnswers] = useState({});
+      const [showResults, setShowResults] = useState(false);
+      const [score, setScore] = useState(0);
+
+      useEffect(() => { startNewQuiz(); }, []);
+
+      const startNewQuiz = () => {
+        const shuffled = [...allSentences].sort(() => Math.random() - 0.5).slice(0, 10);
+        setQuizSentences(shuffled);
+        setCurrentQuestion(0);
+        setSelectedAnswers({});
+        setShowResults(false);
+        setScore(0);
+      };
+
+      const handleAnswer = (answer) => {
+        setSelectedAnswers({ ...selectedAnswers, [currentQuestion]: answer });
+      };
+
+      const handleNext = () => {
+        if (currentQuestion < quizSentences.length - 1) setCurrentQuestion(currentQuestion + 1);
+        else { calculateScore(); setShowResults(true); }
+      };
+
+      const calculateScore = () => {
+        let correct = 0;
+        quizSentences.forEach((s,i) => { if (selectedAnswers[i] === s.answer) correct++; });
+        setScore(correct);
+      };
+
+      const isAnswerCorrect = (index) => selectedAnswers[index] === quizSentences[index].answer;
+
+      if (quizSentences.length === 0) return <div className="page"><div className="wrap"><div className="card">Loading...</div></div></div>;
+
+      if (showResults) {
+        return (
+          <div className="page">
+            <div className="wrap">
+              <div className="result-card">
+                <div style={{textAlign:'center', marginBottom:18}}>
+                  <h2 style={{fontSize:32, margin:0, color:'var(--accent-1)'}}>Quiz Complete! 🎉</h2>
+                  <div style={{fontSize:48, fontWeight:800, color:'var(--accent-2)', margin:'10px 0'}}>{score} / {quizSentences.length}</div>
+                  <p style={{fontSize:18, color:'#374151'}}>
+                    {score === quizSentences.length ? "Perfect Score! Amazing!" :
+                     score >= 7 ? "Great Job!" :
+                     score >= 5 ? "Good Effort!" : "Keep Practicing!"}
+                  </p>
+                </div>
+
+                <div style={{display:'grid', gap:12, marginBottom:16}}>
+                  {quizSentences.map((s,idx) => (
+                    <div key={idx} className="result-row">
+                      <div style={{flex:'0 0 28px', marginTop:2}}>
+                        {isAnswerCorrect(idx) ? <Check className="correct" /> : <X className="incorrect" />}
+                      </div>
+                      <div style={{flex:1}}>
+                        <div style={{marginBottom:6}}>{s.sentence.replace("___", `[${selectedAnswers[idx] || "skipped"}]`)}</div>
+                        {!isAnswerCorrect(idx) && <div style={{color:'#16a34a', fontWeight:700}}>Correct answer: {s.answer}</div>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <button onClick={startNewQuiz} className="next-button" style={{display:'flex', gap:8, alignItems:'center', justifyContent:'center'}}>
+                  <RotateCcw size={20} /> Start New Quiz
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const current = quizSentences[currentQuestion];
+      const selected = selectedAnswers[currentQuestion];
+
+      return (
+        <div className="page">
+          <div className="wrap">
+            <div className="card">
+              <div className="header">
+                <h1 className="title">Fill in the Blank!</h1>
+                <div className="counter"><Star size={20} /> <div>{currentQuestion + 1} / {quizSentences.length}</div></div>
+              </div>
+
+              <div className="progress-wrap">
+                <div className="progress-bg">
+                  <div className="progress-fill" style={{width: `${((currentQuestion + 1) / quizSentences.length) * 100}%`}} />
+                </div>
+              </div>
+
+              <div className="sentence-box">
+                <p className="sentence-text">
+                  {current.sentence.split("___").map((part,i,arr) => (
+                    <React.Fragment key={i}>
+                      {part}
+                      {i < arr.length - 1 && <span className="blank">{selected || "?"}</span>}
+                    </React.Fragment>
+                  ))}
+                </p>
+              </div>
+
+              <div className="options">
+                {current.options.map((opt, i) => (
+                  <button
+                    key={i}
+                    onClick={() => handleAnswer(opt)}
+                    className={`option-button ${selected === opt ? 'selected' : ''}`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+
+              <button onClick={handleNext} disabled={!selected} className="next-button">
+                {currentQuestion < quizSentences.length - 1 ? 'Next Question' : 'Show Results'}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    ReactDOM.render(<SentenceFillGame />, document.getElementById('root'));
+  </script>
+</body>
+</html>
